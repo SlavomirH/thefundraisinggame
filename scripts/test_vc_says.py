@@ -197,8 +197,8 @@ want = sorted([f"{SITE}/vc-says"] + [f"{SITE}/vc-says/{recs[r]['slug']}" for r i
 # EN vc-says routes + 80 published locale routes (20 per locale)
 locale_extra = []
 for loc in DRAFT_LOCALES:
-    locale_extra += [f"{SITE}/{loc}", f"{SITE}/{loc}/vc-says"] + [f"{SITE}/{loc}/vc-says/{recs[r]['slug']}" for r in PRIORITY]
-    locale_extra += [f"{SITE}/{loc}/tools"] + [f"{SITE}/{loc}/tools/{t}" for t in ["investor-signal-decoder","investor-follow-up-builder","fundraising-pipeline-calculator","runway-raise-calculator"]]
+    locale_extra += [f"{SITE}/{loc}/", f"{SITE}/{loc}/vc-says/"] + [f"{SITE}/{loc}/vc-says/{recs[r]['slug']}" for r in PRIORITY]
+    locale_extra += [f"{SITE}/{loc}/tools/"] + [f"{SITE}/{loc}/tools/{t}" for t in ["investor-signal-decoder","investor-follow-up-builder","fundraising-pipeline-calculator","runway-raise-calculator"]]
     locale_extra += [f"{SITE}/{loc}/articles/{a}" for a in ["vc-too-early-meaning","how-to-follow-up-with-vc-after-meeting","signs-vc-interested"]]
 want_pub = sorted(want + locale_extra)
 check("sitemap includes EN vc-says + published locale routes", set(want_pub).issubset(set(locs)), sorted(set(want_pub)-set(locs))[:10])

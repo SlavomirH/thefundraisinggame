@@ -40,9 +40,10 @@ def write(path: Path, text: str):
 
 
 def abs_url(path: str) -> str:
-    if path == "/":
-        return SITE + "/"
-    return SITE + path.rstrip("/")
+    if not path.startswith("/"):
+        path = "/" + path
+    # Preserve trailing slashes on locale directory indexes.
+    return SITE + path
 
 
 def hreflang_block(kind: str, slug: str | None = None) -> str:
@@ -124,21 +125,18 @@ def update_sitemap():
         urls.append((f"/vc-says/{pid}", TODAY))
     # locale published routes
     for loc in LOCALES:
-        urls.append((f"/{loc}", TODAY))
-        urls.append((f"/{loc}/vc-says", TODAY))
+        urls.append((f"/{loc}/", TODAY))
+        urls.append((f"/{loc}/vc-says/", TODAY))
         for pid in PRIORITY:
             urls.append((f"/{loc}/vc-says/{pid}", TODAY))
-        urls.append((f"/{loc}/tools", TODAY))
+        urls.append((f"/{loc}/tools/", TODAY))
         for t in TOOLS:
             urls.append((f"/{loc}/tools/{t}", TODAY))
         for a in ARTICLES:
             urls.append((f"/{loc}/articles/{a}", TODAY))
     body = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, lastmod in urls:
-        loc = abs_url(path) if path != "/" else SITE + "/"
-        # sitemap uses no trailing slash except root
-        if path != "/" and loc.endswith("/"):
-            loc = loc[:-1]
+        loc = abs_url(path)
         body.append(f"  <url><loc>{loc}</loc><lastmod>{lastmod}</lastmod></url>")
     body.append("</urlset>\n")
     write(ROOT / "sitemap.xml", "\n".join(body))

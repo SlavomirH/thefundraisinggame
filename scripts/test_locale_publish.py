@@ -76,12 +76,29 @@ for loc in LOCALES:
             leftover = [x for x in EN_KEEP if x in html]
             check(f"{loc}:{p}: no bare EN placeholders", not leftover, leftover)
 
+# 2b. Locale directory indexes use a trailing slash (live host 301s bare dirs).
+# File routes must stay slash-free: /{loc}/vc-says/too-early/ is a 404.
+for loc in LOCALES:
+    for rel, kind in [(f"{loc}/index.html", "landing"), (f"{loc}/vc-says/index.html", "vc_hub"), (f"{loc}/tools/index.html", "tools_hub")]:
+        html = read(rel)
+        if kind == "landing":
+            want = f"{SITE}/{loc}/"
+        elif kind == "vc_hub":
+            want = f"{SITE}/{loc}/vc-says/"
+        else:
+            want = f"{SITE}/{loc}/tools/"
+        check(f"{loc}:{rel}: canonical uses trailing slash", f'rel="canonical" href="{want}"' in html or f'rel="canonical" href="{want}"' in html, want)
+    html = read(f"{loc}/vc-says/too-early.html")
+    check(f"{loc}: too-early canonical has no trailing slash", f'rel="canonical" href="{SITE}/{loc}/vc-says/too-early"' in html)
+    check(f"{loc}: too-early canonical is not a slashed 404", f'rel="canonical" href="{SITE}/{loc}/vc-says/too-early/"' not in html)
+
 # 3. Sitemap
 sm = read("sitemap.xml")
 check("sitemap has no _staging", "_staging" not in sm)
 for loc in LOCALES:
-    check(f"sitemap has /{loc} landing", f"{SITE}/{loc}</loc>" in sm)
-    check(f"sitemap has /{loc}/vc-says hub", f"{SITE}/{loc}/vc-says</loc>" in sm)
+    check(f"sitemap has /{loc}/ landing", f"{SITE}/{loc}/</loc>" in sm)
+    check(f"sitemap has /{loc}/vc-says/ hub", f"{SITE}/{loc}/vc-says/</loc>" in sm)
+    check(f"sitemap has /{loc}/tools/ hub", f"{SITE}/{loc}/tools/</loc>" in sm)
     for i in PRIORITY:
         check(f"sitemap {loc}/vc-says/{i}", f"{SITE}/{loc}/vc-says/{i}</loc>" in sm)
 locale_urls = len(re.findall(r"<loc>https://thefundraisinggame.com/(?:sk|cs|de|pl)[^<]*</loc>", sm))

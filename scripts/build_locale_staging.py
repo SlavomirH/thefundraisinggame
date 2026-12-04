@@ -74,31 +74,43 @@ def base(loc):
 
 
 def url(loc, *parts):
-    return "/" + "/".join([base(loc)] + [p for p in parts if p])
+    """Build a locale-prefixed path.
+
+    Public directory indexes (/{loc}/, /{loc}/vc-says/, /{loc}/tools/) are
+    served with a trailing slash; file routes must not get one, because
+    e.g. /sk/vc-says/too-early/ 404s.
+    """
+    parts = [p for p in parts if p]
+    path = "/" + "/".join([base(loc)] + parts)
+    if PUBLIC and (not parts or parts[-1] in ("vc-says", "tools")):
+        if not path.endswith("/"):
+            path += "/"
+    return path
 
 
 def locale_home(loc):
-    return f"/{loc}" if PUBLIC else "/"
+    return f"/{loc}/" if PUBLIC else "/"
 
 
 def abs_url(path):
-
     if not path.startswith("/"):
         path = "/" + path
-    return SITE + path.rstrip("/") if path != "/" else SITE + "/"
+    # Keep a trailing slash when the caller asked for one (locale directory
+    # indexes). Do not strip; file routes are slash-free and 404 with a slash.
+    return SITE + path
 
 
 def page_kind_path(loc, kind, slug=None):
     """Return site path for an equivalent page. loc=None|'en' => English roots."""
     en = loc in (None, "en")
     if kind == "landing":
-        return "/" if en else f"/{loc}"
+        return "/" if en else f"/{loc}/"
     if kind == "vc_hub":
-        return "/vc-says" if en else f"/{loc}/vc-says"
+        return "/vc-says" if en else f"/{loc}/vc-says/"
     if kind == "vc_entry":
         return f"/vc-says/{slug}" if en else f"/{loc}/vc-says/{slug}"
     if kind == "tools_hub":
-        return "/tools" if en else f"/{loc}/tools"
+        return "/tools" if en else f"/{loc}/tools/"
     if kind == "tool":
         return f"/tools/{slug}" if en else f"/{loc}/tools/{slug}"
     if kind == "article":

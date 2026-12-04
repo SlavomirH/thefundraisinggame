@@ -96,7 +96,7 @@ try:
     changed = subprocess.run(["git", "-C", ROOT, "diff", "--name-only", "HEAD", "--"] + public_html + ["site.js", "assets/growth/tools.js", "sitemap.xml", "robots.txt"],
                              capture_output=True, text=True, check=True).stdout.split()
     # site.js / assets/growth/vc-says.js may change for approved EN QA fixes; they must match the refreshed baseline file above.
-    allowed_qa = {"site.js", "assets/growth/vc-says.js", "sitemap.xml", "index.html", "tools.html", "tools/investor-signal-decoder.html", "tools/investor-follow-up-builder.html", "tools/fundraising-pipeline-calculator.html", "tools/runway-raise-calculator.html", "articles/vc-too-early-meaning.html", "articles/how-to-follow-up-with-vc-after-meeting.html", "articles/signs-vc-interested.html", "vc-says.html"} | {f"vc-says/{x}.html" for x in PRIORITY}
+    allowed_qa = {"site.js", "assets/growth/vc-says.js", "sitemap.xml", "index.html", "tools.html", "tools/investor-signal-decoder.html", "tools/investor-follow-up-builder.html", "tools/fundraising-pipeline-calculator.html", "tools/runway-raise-calculator.html", "articles/vc-too-early-meaning.html", "articles/how-to-follow-up-with-vc-after-meeting.html", "articles/signs-vc-interested.html", "articles.html", "articles/how-to-pitch-to-investors.html", "articles/how-vcs-make-decisions.html", "faq.html", "vc-says.html"} | {f"vc-says/{x}.html" for x in PRIORITY}
     unexpected = [c for c in changed if c not in allowed_qa]
     check("public EN tool/article/hub HTML, tools.js, sitemap, robots unchanged vs HEAD (site.js/vc-says.js QA fixes allowed if baseline matches)", not unexpected, unexpected)
 except Exception as ex:  # noqa
@@ -322,7 +322,7 @@ section = "published locales"
 sm = read("sitemap.xml")
 locs = re.findall(r"<loc>([^<]+)</loc>", sm)
 check("sitemap: no /_staging/ URLs", not any("_staging" in l for l in locs))
-check("sitemap includes published locale landings", all(f"https://thefundraisinggame.com/{l}" in locs for l in LOCALES))
+check("sitemap includes published locale landings", all(f"https://thefundraisinggame.com/{l}/" in locs for l in LOCALES))
 check("robots.txt still disallows /_staging/", "Disallow: /_staging/" in read("robots.txt"))
 check("public locale dirs exist for sk/cs/de/pl", all(exists(l) for l in LOCALES))
 check("PUBLICATION_APPROVAL.json present with owner publish (not native)", exists("data/PUBLICATION_APPROVAL.json") and json.loads(read("data/PUBLICATION_APPROVAL.json"))["reviewProvenance"]["nativeHumanReview"] is False)
